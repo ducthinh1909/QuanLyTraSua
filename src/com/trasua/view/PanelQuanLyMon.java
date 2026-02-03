@@ -17,12 +17,11 @@ import com.trasua.model.MonUong;
 
 public class PanelQuanLyMon extends JPanel {
 
-    // Màu sắc theo hình mẫu
-    private Color colPrimary = new Color(85, 70, 255);   // Tím xanh
-    private Color colBg = new Color(248, 249, 253);      // Nền xám nhạt
+    private Color colPrimary = new Color(85, 70, 255);
+    private Color colBg = new Color(248, 249, 253);
     private Color colWhite = Color.WHITE;
-    private Color colEdit = new Color(60, 100, 255);     // Xanh nút Sửa
-    private Color colDelete = new Color(255, 70, 80);    // Đỏ nút Xóa
+    private Color colEdit = new Color(60, 100, 255);
+    private Color colDelete = new Color(255, 70, 80);
 
     private JPanel pnlGrid;
     private JTextField txtSearch;
@@ -67,9 +66,8 @@ public class PanelQuanLyMon extends JPanel {
         
         pnlToolbar.add(txtSearch);
         pnlToolbar.add(createFilterBtn("Tất cả", true));
-        pnlToolbar.add(createFilterBtn("TRÀ SỮA", false));
+        pnlToolbar.add(createFilterBtn("ĐỒ UỐNG", false));
         pnlToolbar.add(createFilterBtn("TOPPING", false));
-        pnlToolbar.add(createFilterBtn("CÀ PHÊ", false));
 
         // --- 3. GRID SẢN PHẨM ---
         pnlGrid = new JPanel(new GridLayout(0, 4, 20, 20)); 
@@ -100,70 +98,54 @@ public class PanelQuanLyMon extends JPanel {
         pnlGrid.repaint();
     }
 
-    // --- TẠO THẺ QUẢN LÝ (ĐÃ CĂN CHỈNH ĐẸP MẮT) ---
     private JPanel createAdminCard(MonUong m) {
         JPanel card = new JPanel(new BorderLayout());
         card.setBackground(colWhite);
         card.setPreferredSize(new Dimension(220, 310)); 
         card.setBorder(new LineBorder(new Color(235, 235, 235), 1, true));
 
-        // 1. KHUNG ẢNH (NỬA TRÊN)
+        // 1. KHUNG ẢNH
         JPanel pnlImgContainer = new JPanel(new BorderLayout());
         pnlImgContainer.setBackground(new Color(255, 250, 235)); 
         pnlImgContainer.setPreferredSize(new Dimension(0, 160));
-        pnlImgContainer.setBorder(new EmptyBorder(15, 15, 15, 15)); // Padding
+        pnlImgContainer.setBorder(new EmptyBorder(15, 15, 15, 15));
 
         JLabel lblImg = new JLabel();
         lblImg.setHorizontalAlignment(JLabel.CENTER);
-        lblImg.setVerticalAlignment(JLabel.CENTER);
         
         try {
             if (m.getHinhAnh() != null && !m.getHinhAnh().isEmpty()) {
                 ImageIcon icon = new ImageIcon("images/" + m.getHinhAnh());
                 if (icon.getIconWidth() > 0) {
-                    // Tính tỷ lệ ảnh
-                    int imgW = icon.getIconWidth();
-                    int imgH = icon.getIconHeight();
-                    int targetW = 180; 
-                    int targetH = 130;
-                    
-                    double ratio = Math.min((double) targetW / imgW, (double) targetH / imgH);
-                    int newW = (int) (imgW * ratio);
-                    int newH = (int) (imgH * ratio);
-
-                    Image img = icon.getImage().getScaledInstance(newW, newH, Image.SCALE_SMOOTH);
+                    Image img = icon.getImage().getScaledInstance(160, 120, Image.SCALE_SMOOTH);
                     lblImg.setIcon(new ImageIcon(img));
                 }
             } else {
                 lblImg.setText("📷"); 
                 lblImg.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 60));
-                lblImg.setForeground(new Color(220, 220, 220));
             }
-        } catch (Exception e) {
-            lblImg.setText("Err");
-        }
-
+        } catch (Exception e) {}
         pnlImgContainer.add(lblImg, BorderLayout.CENTER);
 
-        // 2. THÔNG TIN (GIỮA)
+        // 2. THÔNG TIN
         JPanel pnlInfo = new JPanel(new GridLayout(3, 1, 0, 3)); 
         pnlInfo.setBackground(colWhite);
         pnlInfo.setBorder(new EmptyBorder(10, 15, 5, 15));
 
-        JLabel lblTag = new JLabel(" TRÀ SỮA ", JLabel.LEFT);
+        // HIỂN THỊ LOẠI MÓN LẤY TỪ DATABASE
+        String loaiMonText = (m.getLoaiMon() != null) ? m.getLoaiMon().toUpperCase() : "CHƯA PHÂN LOẠI";
+        JLabel lblTag = new JLabel(" " + loaiMonText + " ", JLabel.LEFT);
         lblTag.setBackground(new Color(240, 242, 255));
         lblTag.setForeground(new Color(100, 100, 180));
         lblTag.setOpaque(true);
         lblTag.setFont(new Font("Arial", Font.BOLD, 9));
+        
         JPanel pnlTagWrap = new JPanel(new FlowLayout(FlowLayout.LEFT, 0,0));
         pnlTagWrap.setBackground(colWhite);
         pnlTagWrap.add(lblTag);
 
-        String tenMonHienThi = m.getTenMon();
-        if(tenMonHienThi.length() > 22) tenMonHienThi = tenMonHienThi.substring(0, 20) + "...";
-        JLabel lblName = new JLabel(tenMonHienThi);
+        JLabel lblName = new JLabel(m.getTenMon());
         lblName.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        lblName.setForeground(new Color(50, 50, 50));
         
         JLabel lblPrice = new JLabel(df.format(m.getDonGia()) + "đ");
         lblPrice.setForeground(colPrimary);
@@ -173,19 +155,17 @@ public class PanelQuanLyMon extends JPanel {
         pnlInfo.add(lblName);
         pnlInfo.add(lblPrice);
 
-        // 3. NÚT CHỨC NĂNG (DƯỚI CÙNG)
+        // 3. NÚT CHỨC NĂNG
         JPanel pnlActions = new JPanel(new GridLayout(1, 2, 10, 0));
         pnlActions.setBackground(colWhite);
         pnlActions.setBorder(new EmptyBorder(5, 15, 15, 15));
 
         JButton btnEdit = new JButton("Sửa");
         styleOutlineButton(btnEdit, colEdit);
-        
         JButton btnDel = new JButton("Xóa");
         styleOutlineButton(btnDel, colDelete);
 
-        pnlActions.add(btnEdit);
-        pnlActions.add(btnDel);
+        pnlActions.add(btnEdit); pnlActions.add(btnDel);
 
         btnDel.addActionListener(e -> {
             if (JOptionPane.showConfirmDialog(this, "Xóa món " + m.getTenMon() + "?") == 0) {
@@ -193,56 +173,58 @@ public class PanelQuanLyMon extends JPanel {
                 loadData();
             }
         });
-
         btnEdit.addActionListener(e -> showProductDialog(m));
 
         card.add(pnlImgContainer, BorderLayout.NORTH);
         card.add(pnlInfo, BorderLayout.CENTER);
         card.add(pnlActions, BorderLayout.SOUTH);
         
-        card.addMouseListener(new MouseAdapter() {
-            public void mouseEntered(MouseEvent e) {
-                card.setBorder(new LineBorder(colPrimary, 1, true));
-            }
-            public void mouseExited(MouseEvent e) {
-                card.setBorder(new LineBorder(new Color(235, 235, 235), 1, true));
-            }
-        });
-
         return card;
     }
 
     private void showProductDialog(MonUong mon) {
         JDialog d = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), "Thông tin sản phẩm", true);
-        d.setSize(400, 450);
+        d.setSize(400, 520); // Tăng chiều cao lên một chút
         d.setLocationRelativeTo(this);
         d.setLayout(null);
         d.getContentPane().setBackground(Color.WHITE);
 
+        // Tên món
         JLabel lblName = new JLabel("Tên món:");
         lblName.setBounds(30, 20, 100, 20);
         JTextField txtName = new JTextField(mon != null ? mon.getTenMon() : "");
         txtName.setBounds(30, 45, 320, 35);
 
+        // Giá bán
         JLabel lblPrice = new JLabel("Giá bán:");
         lblPrice.setBounds(30, 90, 100, 20);
         JTextField txtPrice = new JTextField(mon != null ? String.valueOf((int)mon.getDonGia()) : "");
         txtPrice.setBounds(30, 115, 320, 35);
 
+        // LOẠI MÓN (MỚI THÊM)
+        JLabel lblType = new JLabel("Loại món:");
+        lblType.setBounds(30, 160, 100, 20);
+        String[] dsLoai = {"Đồ uống", "Topping"};
+        JComboBox<String> cbType = new JComboBox<>(dsLoai);
+        cbType.setBounds(30, 185, 320, 35);
+        if (mon != null && mon.getLoaiMon() != null) {
+            cbType.setSelectedItem(mon.getLoaiMon());
+        }
+
+        // Hình ảnh
         JLabel lblImg = new JLabel("Hình ảnh:");
-        lblImg.setBounds(30, 160, 100, 20);
-        
+        lblImg.setBounds(30, 230, 100, 20);
         JLabel lblPreview = new JLabel("Chưa chọn ảnh", JLabel.CENTER);
         lblPreview.setBorder(new LineBorder(Color.LIGHT_GRAY));
-        lblPreview.setBounds(30, 185, 120, 100);
+        lblPreview.setBounds(30, 255, 120, 90);
         
         JButton btnUpload = new JButton("Chọn ảnh");
-        btnUpload.setBounds(160, 185, 100, 35);
+        btnUpload.setBounds(160, 255, 100, 35);
         final String[] selectedImgName = {mon != null ? mon.getHinhAnh() : ""}; 
 
-        if(mon != null && !mon.getHinhAnh().isEmpty()) {
+        if(mon != null && mon.getHinhAnh() != null && !mon.getHinhAnh().isEmpty()) {
             ImageIcon icon = new ImageIcon("images/" + mon.getHinhAnh());
-            lblPreview.setIcon(new ImageIcon(icon.getImage().getScaledInstance(120, 100, Image.SCALE_SMOOTH)));
+            lblPreview.setIcon(new ImageIcon(icon.getImage().getScaledInstance(120, 90, Image.SCALE_SMOOTH)));
             lblPreview.setText("");
         }
 
@@ -251,12 +233,12 @@ public class PanelQuanLyMon extends JPanel {
             if (fc.showOpenDialog(d) == JFileChooser.APPROVE_OPTION) {
                 File file = fc.getSelectedFile();
                 try {
-                    File dest = new File("images/" + file.getName());
-                    if(!new File("images").exists()) new File("images").mkdir();
-                    Files.copy(file.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                    File destDir = new File("images");
+                    if(!destDir.exists()) destDir.mkdir();
+                    File destFile = new File("images/" + file.getName());
+                    Files.copy(file.toPath(), destFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
                     selectedImgName[0] = file.getName();
-                    ImageIcon icon = new ImageIcon(dest.getAbsolutePath());
-                    lblPreview.setIcon(new ImageIcon(icon.getImage().getScaledInstance(120, 100, Image.SCALE_SMOOTH)));
+                    lblPreview.setIcon(new ImageIcon(new ImageIcon(destFile.getAbsolutePath()).getImage().getScaledInstance(120, 90, Image.SCALE_SMOOTH)));
                     lblPreview.setText("");
                 } catch (Exception ex) { ex.printStackTrace(); }
             }
@@ -265,27 +247,33 @@ public class PanelQuanLyMon extends JPanel {
         JButton btnSave = new JButton("Lưu sản phẩm");
         btnSave.setBackground(colPrimary);
         btnSave.setForeground(Color.WHITE);
-        btnSave.setBounds(30, 320, 320, 40);
+        btnSave.setBounds(30, 400, 320, 45);
 
+        // --- SỬA LOGIC LƯU TẠI ĐÂY ---
         btnSave.addActionListener(e -> {
             try {
                 String ten = txtName.getText();
                 double gia = Double.parseDouble(txtPrice.getText());
+                String loai = cbType.getSelectedItem().toString(); // Lấy loại món từ ComboBox
+                String anh = selectedImgName[0];
                 
                 if (mon == null) { 
-                    dao.themMon(ten, gia, selectedImgName[0]);
+                    // Truyền 4 tham số cho hàm themMon
+                    dao.themMon(ten, gia, anh, loai);
                 } else { 
-                    dao.suaMon(mon.getId(), ten, gia, selectedImgName[0]);
+                    // Truyền 5 tham số cho hàm suaMon
+                    dao.suaMon(mon.getId(), ten, gia, anh, loai);
                 }
                 loadData(); 
                 d.dispose();
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(d, "Lỗi nhập liệu!");
+                JOptionPane.showMessageDialog(d, "Lỗi nhập liệu! Vui lòng kiểm tra giá tiền.");
             }
         });
 
         d.add(lblName); d.add(txtName);
         d.add(lblPrice); d.add(txtPrice);
+        d.add(lblType); d.add(cbType); // Add ComboBox vào Dialog
         d.add(lblImg); d.add(lblPreview); d.add(btnUpload);
         d.add(btnSave);
         d.setVisible(true);

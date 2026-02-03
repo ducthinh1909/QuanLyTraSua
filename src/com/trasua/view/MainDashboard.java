@@ -15,7 +15,6 @@ public class MainDashboard extends JFrame {
     private CardLayout cardLayout;
     private Map<String, JButton> sidebarButtons = new HashMap<>();
     
-    // Các màn hình
     private PanelTrangChu pnlTrangChu;
     private PanelBanHangMoi pnlBanHang;
     private PanelSoDoBan pnlSoDoBan;
@@ -28,26 +27,23 @@ public class MainDashboard extends JFrame {
     public static String currentRole;
 
     public MainDashboard(String username, String role) {
-        this.currentUser = username;
-        this.currentRole = role;
+        MainDashboard.currentUser = username;
+        MainDashboard.currentRole = role;
 
-        // 1. Cấu hình JFrame
         setTitle("HỆ THỐNG QUẢN LÝ TRÀ SỮA PRO - Xin chào: " + username);
         setSize(1300, 800);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
-        // --- 2. SIDEBAR (THANH ĐIỀU HƯỚNG BÊN TRÁI) ---
+        // --- SIDEBAR ---
         JPanel pnlSidebar = new JPanel(new BorderLayout());
         pnlSidebar.setBackground(colorSidebar);
-        pnlSidebar.setPreferredSize(new Dimension(100, 0)); // Tăng lên 100 để chữ SETTING thoải mái
+        pnlSidebar.setPreferredSize(new Dimension(100, 0));
 
-        // Nhóm nút bên trên
         JPanel pnlTopNav = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 15));
         pnlTopNav.setBackground(colorSidebar);
         
-        // Tạo các nút menu bằng hình ảnh
         pnlTopNav.add(createSidebarBtn("HOME", "nav_home.png", "TrangChu"));
         pnlTopNav.add(createSidebarBtn("POS", "nav_pos.png", "BanHang"));
         pnlTopNav.add(createSidebarBtn("TABLE", "nav_table.png", "SoDoBan"));
@@ -60,7 +56,6 @@ public class MainDashboard extends JFrame {
         
         pnlSidebar.add(pnlTopNav, BorderLayout.CENTER);
 
-        // Nút Cài đặt (Phía dưới cùng)
         JPanel pnlBottomNav = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 10));
         pnlBottomNav.setBackground(colorSidebar);
         
@@ -74,7 +69,7 @@ public class MainDashboard extends JFrame {
         
         add(pnlSidebar, BorderLayout.WEST);
 
-        // --- 3. MAIN CONTENT ---
+        // --- MAIN CONTENT ---
         cardLayout = new CardLayout();
         mainContentPanel = new JPanel(cardLayout);
 
@@ -97,35 +92,19 @@ public class MainDashboard extends JFrame {
         switchPage("TrangChu");
     }
 
-    private void showSettingMenu(Component invoker) {
-        JPopupMenu popup = new JPopupMenu();
-        popup.setPreferredSize(new Dimension(200, 120));
-        
-        JLabel lblUser = new JLabel("  👤 " + currentUser + " (" + currentRole + ")");
-        lblUser.setFont(new Font("Arial", Font.BOLD, 13));
-        lblUser.setPreferredSize(new Dimension(200, 35));
-        popup.add(lblUser);
-        popup.add(new JSeparator());
-
-        JMenuItem itemLogout = new JMenuItem("Đăng xuất");
-        itemLogout.addActionListener(e -> logout());
-        popup.add(itemLogout);
-
-        popup.show(invoker, invoker.getWidth(), -80);
-    }
-
-    private void logout() {
-        dispose();
-        new DangNhapUI().setVisible(true);
-    }
-    
     public void switchPage(String pageKey) {
         cardLayout.show(mainContentPanel, pageKey);
         
-        if (pageKey.equals("SoDoBan")) pnlSoDoBan.refreshTableStatus();
-        else if (pageKey.equals("TrangChu")) pnlTrangChu.updateStats();
-        else if (pageKey.equals("BanHang")) pnlBanHang.refreshMenu();
-        else if (pageKey.equals("ThongKe")) pnlThongKe.refreshData();
+        // Kiểm tra Panel không null trước khi gọi hàm làm mới dữ liệu
+        if (pageKey.equals("SoDoBan") && pnlSoDoBan != null) {
+            pnlSoDoBan.refreshTableStatus();
+        } else if (pageKey.equals("TrangChu") && pnlTrangChu != null) {
+            pnlTrangChu.updateStats();
+        } else if (pageKey.equals("BanHang") && pnlBanHang != null) {
+            pnlBanHang.refreshMenu(); // <--- Đảm bảo PanelBanHangMoi đã có hàm public refreshMenu()
+        } else if (pageKey.equals("ThongKe") && pnlThongKe != null) {
+            pnlThongKe.refreshData();
+        }
         
         updateSidebarActive(pageKey);
     }
@@ -135,47 +114,16 @@ public class MainDashboard extends JFrame {
         pnlBanHang.setOrderTable(tableId);
     }
 
-    // --- HÀM TẠO NÚT SIDEBAR VỚI ICON ẢNH ---
     private JButton createSidebarBtn(String name, String iconName, String pageKey) {
         JButton btn = new JButton(name);
         setupButtonIcon(btn, iconName); 
         styleSidebarBtn(btn);
-        
         btn.addActionListener(e -> switchPage(pageKey));
         sidebarButtons.put(pageKey, btn);
         return btn;
     }
-    
-    // Hàm biến Icon thành màu trắng bằng filter
-    private ImageIcon toWhiteIcon(Image source) {
-        RGBImageFilter filter = new RGBImageFilter() {
-            @Override
-            public int filterRGB(int x, int y, int rgb) {
-                // Giữ độ trong suốt (Alpha), đổi R, G, B thành 255 (Trắng)
-                return (rgb & 0xFF000000) | 0x00FFFFFF;
-            }
-        };
-        ImageProducer ip = new FilteredImageSource(source.getSource(), filter);
-        return new ImageIcon(Toolkit.getDefaultToolkit().createImage(ip));
-    }
 
-    private void setupButtonIcon(JButton btn, String iconName) {
-        try {
-            ImageIcon icon = new ImageIcon("images/" + iconName);
-            Image img = icon.getImage().getScaledInstance(28, 28, Image.SCALE_SMOOTH);
-            // Chuyển sang màu trắng
-            btn.setIcon(toWhiteIcon(img));
-        } catch (Exception e) {
-            System.err.println("Lỗi load icon: " + iconName);
-        }
-        
-        btn.setVerticalTextPosition(SwingConstants.BOTTOM);
-        btn.setHorizontalTextPosition(SwingConstants.CENTER);
-        btn.setIconTextGap(8); 
-    }
-    
     private void styleSidebarBtn(JButton btn) {
-        // Tăng chiều rộng lên 95 để không bị mất chữ "SETTING"
         btn.setPreferredSize(new Dimension(95, 80)); 
         btn.setFont(new Font("Arial", Font.BOLD, 10)); 
         btn.setForeground(new Color(220, 220, 220)); 
@@ -199,5 +147,44 @@ public class MainDashboard extends JFrame {
                 btn.setBorderPainted(false);
             }
         }
+    }
+
+    private void setupButtonIcon(JButton btn, String iconName) {
+        try {
+            ImageIcon icon = new ImageIcon("images/" + iconName);
+            Image img = icon.getImage().getScaledInstance(28, 28, Image.SCALE_SMOOTH);
+            btn.setIcon(toWhiteIcon(img));
+        } catch (Exception e) {
+            System.err.println("Lỗi load icon: " + iconName);
+        }
+        btn.setVerticalTextPosition(SwingConstants.BOTTOM);
+        btn.setHorizontalTextPosition(SwingConstants.CENTER);
+        btn.setIconTextGap(8); 
+    }
+
+    private ImageIcon toWhiteIcon(Image source) {
+        RGBImageFilter filter = new RGBImageFilter() {
+            @Override
+            public int filterRGB(int x, int y, int rgb) {
+                return (rgb & 0xFF000000) | 0x00FFFFFF;
+            }
+        };
+        ImageProducer ip = new FilteredImageSource(source.getSource(), filter);
+        return new ImageIcon(Toolkit.getDefaultToolkit().createImage(ip));
+    }
+
+    private void showSettingMenu(Component invoker) {
+        JPopupMenu popup = new JPopupMenu();
+        JMenuItem itemLogout = new JMenuItem("Đăng xuất");
+        itemLogout.addActionListener(e -> logout());
+        popup.add(new JLabel("  " + currentUser));
+        popup.addSeparator();
+        popup.add(itemLogout);
+        popup.show(invoker, invoker.getWidth(), -40);
+    }
+
+    private void logout() {
+        this.dispose();
+        new DangNhapUI().setVisible(true);
     }
 }
