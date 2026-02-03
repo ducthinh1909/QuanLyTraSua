@@ -2,82 +2,113 @@ package com.trasua.view;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import com.trasua.dao.DataDAO;
+import com.trasua.view.ModernComponents.*;
 
 public class DangKyUI extends JFrame {
-    private JTextField txtFullname, txtUser;
-    private JPasswordField txtPass, txtConfirmPass;
-    private JButton btnRegister, btnCancel;
+
+    private RoundedTextField txtFullname, txtUser;
+    private RoundedPasswordField txtPass, txtConfirm;
+    private PurpleButton btnRegister;
+    private JLabel lblLogin;
 
     public DangKyUI() {
-        setTitle("Đăng Ký Tài Khoản Mới");
-        setSize(400, 350);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // Chỉ đóng cửa sổ này, không tắt app
+        setTitle("GOOD TEA - Đăng ký");
+        setSize(1000, 800); // Cao hơn xíu vì nhiều ô hơn
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
-        setLayout(null);
 
-        JLabel lblTitle = new JLabel("REGISTER", JLabel.CENTER);
+        GradientPanel mainPanel = new GradientPanel();
+        mainPanel.setLayout(new GridBagLayout());
+        setContentPane(mainPanel);
+
+        WhiteRoundedPanel card = new WhiteRoundedPanel();
+        card.setPreferredSize(new Dimension(450, 700));
+        card.setLayout(null);
+
+        // Header
+        JLabel lblTitle = new JLabel("Đăng ký tài khoản");
         lblTitle.setFont(new Font("Arial", Font.BOLD, 24));
-        lblTitle.setBounds(0, 10, 400, 30);
-        add(lblTitle);
+        lblTitle.setBounds(40, 30, 300, 30);
+        card.add(lblTitle);
 
-        // Họ và tên
-        addLabel("Họ và tên:", 60);
-        txtFullname = new JTextField();
-        txtFullname.setBounds(130, 60, 200, 25);
-        add(txtFullname);
+        int y = 80;
+        
+        // Họ tên
+        card.add(createLabel("Họ và tên", y));
+        txtFullname = new RoundedTextField();
+        txtFullname.setBounds(40, y + 25, 370, 45);
+        card.add(txtFullname);
+        y += 85;
 
-        // Username
-        addLabel("Tài khoản:", 100);
-        txtUser = new JTextField();
-        txtUser.setBounds(130, 100, 200, 25);
-        add(txtUser);
+        // User
+        card.add(createLabel("Tên đăng nhập", y));
+        txtUser = new RoundedTextField();
+        txtUser.setBounds(40, y + 25, 370, 45);
+        card.add(txtUser);
+        y += 85;
 
-        // Password
-        addLabel("Mật khẩu:", 140);
-        txtPass = new JPasswordField();
-        txtPass.setBounds(130, 140, 200, 25);
-        add(txtPass);
+        // Pass
+        card.add(createLabel("Mật khẩu", y));
+        txtPass = new RoundedPasswordField();
+        txtPass.setBounds(40, y + 25, 370, 45);
+        card.add(txtPass);
+        y += 85;
 
-        // Confirm Password
-        addLabel("Nhập lại MK:", 180);
-        txtConfirmPass = new JPasswordField();
-        txtConfirmPass.setBounds(130, 180, 200, 25);
-        add(txtConfirmPass);
+        // Confirm Pass
+        card.add(createLabel("Nhập lại mật khẩu", y));
+        txtConfirm = new RoundedPasswordField();
+        txtConfirm.setBounds(40, y + 25, 370, 45);
+        card.add(txtConfirm);
+        y += 90;
 
-        // Buttons
-        btnRegister = new JButton("Đăng Ký");
-        btnRegister.setBounds(80, 230, 100, 30);
-        btnRegister.setBackground(new Color(0, 153, 76));
-        btnRegister.setForeground(Color.WHITE);
-        add(btnRegister);
+        // Button
+        btnRegister = new PurpleButton("Tạo tài khoản");
+        btnRegister.setBounds(40, y, 370, 50);
+        card.add(btnRegister);
+        y += 70;
 
-        btnCancel = new JButton("Hủy");
-        btnCancel.setBounds(200, 230, 100, 30);
-        add(btnCancel);
+        // Footer
+        JPanel pnlLogin = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        pnlLogin.setBackground(Color.WHITE);
+        pnlLogin.setBounds(0, y, 450, 40);
+        
+        pnlLogin.add(new JLabel("Đã có tài khoản?"));
+        lblLogin = new JLabel("Đăng nhập ngay");
+        lblLogin.setFont(new Font("Arial", Font.BOLD, 13));
+        lblLogin.setForeground(new Color(110, 60, 245));
+        lblLogin.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        pnlLogin.add(lblLogin);
+        
+        card.add(pnlLogin);
 
-        // Xử lý sự kiện
+        mainPanel.add(card);
+
+        // Event
         btnRegister.addActionListener(e -> xuLyDangKy());
-        btnCancel.addActionListener(e -> dispose());
+        lblLogin.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                dispose(); // Đóng form đăng ký để hiện lại form đăng nhập (nếu đang mở)
+            }
+        });
     }
 
-    private void addLabel(String text, int y) {
+    private JLabel createLabel(String text, int y) {
         JLabel lbl = new JLabel(text);
-        lbl.setBounds(30, y, 100, 25);
-        add(lbl);
+        lbl.setFont(new Font("Arial", Font.BOLD, 12));
+        lbl.setForeground(new Color(100, 100, 100));
+        lbl.setBounds(40, y, 200, 20);
+        return lbl;
     }
 
     private void xuLyDangKy() {
         String name = txtFullname.getText();
         String u = txtUser.getText();
         String p = new String(txtPass.getPassword());
-        String cp = new String(txtConfirmPass.getPassword());
+        String cp = new String(txtConfirm.getPassword());
         
         DataDAO dao = new DataDAO();
 
-        // Validate dữ liệu
         if (name.isEmpty() || u.isEmpty() || p.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Vui lòng nhập đầy đủ thông tin!");
             return;
@@ -91,12 +122,11 @@ public class DangKyUI extends JFrame {
             return;
         }
 
-        // Gọi DAO để lưu
         if (dao.themTaiKhoan(u, p, name)) {
             JOptionPane.showMessageDialog(this, "Đăng ký thành công! Hãy đăng nhập ngay.");
-            dispose(); // Đóng form đăng ký
+            dispose();
         } else {
-            JOptionPane.showMessageDialog(this, "Đăng ký thất bại, vui lòng thử lại.");
+            JOptionPane.showMessageDialog(this, "Đăng ký thất bại.");
         }
     }
 }
